@@ -1073,9 +1073,17 @@ log('App start');
 
 // ── Service Worker ───────────────────────────────────────────────────────────
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').then(function(r){
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function(r){
     log('SW OK');
   }).catch(function(e){ log('SW fail: '+e.message); });
+}
+// v62: ask the browser to keep this app's storage (offline copy, recordings, grooves)
+// instead of clearing it when the phone runs low on space
+if (navigator.storage && navigator.storage.persist) {
+  navigator.storage.persisted().then(function(p){
+    if (p) { log('Storage: persistent'); return; }
+    return navigator.storage.persist().then(function(ok){ log('Storage persist: ' + (ok ? 'granted' : 'not granted')); });
+  }).catch(function(e){ log('Storage persist err: ' + (e && e.message)); });
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -1887,7 +1895,7 @@ var FLD_AREAS = {
   }
 };
 
-var BK_BUILD = 'v61';
+var BK_BUILD = 'v62';
 
 // ══════════════════════════════════════════════════════════════════════════════
 //  App backup / restore (v61 — bk*()). Main menu -> "Backup / Restore" (#bkModal).
@@ -8975,7 +8983,7 @@ function sbImportBuf(ab) {
 }
 
 renderLibrary();
-log('Boot OK v61 (Backup / Restore in the main menu; Folders + sorting for library, grooves and songs; Song Builder: drums stop instantly, real pause, jump (tap bar / part / bar buttons); new ghost/accent levels; Song Builder: save/open song files (.ltsong); grid per bar in Beat Builder (tap the ruler) and Song Builder; Song Builder: drum notation part with bar editor, audio/drums mixer, Loop-Function grid editing in the cutter, free loops; Song Builder: arrange songs from bar-exact snippets of recordings, versions, click, background play, WAV export; Grid/Staff hide toggles; Follow scrolls the music: rows view centres the bar being played, long view moves bars right-to-left; Beat Builder: pinch zoom, staff playhead, rows view with Follow, off-beat click shift; Drum Pad: 8 pads, handedness, long-press reassign)');
+log('Boot OK v62 (Offline start more robust; Backup / Restore in the main menu; Folders + sorting for library, grooves and songs; Song Builder: drums stop instantly, real pause, jump (tap bar / part / bar buttons); new ghost/accent levels; Song Builder: save/open song files (.ltsong); grid per bar in Beat Builder (tap the ruler) and Song Builder; Song Builder: drum notation part with bar editor, audio/drums mixer, Loop-Function grid editing in the cutter, free loops; Song Builder: arrange songs from bar-exact snippets of recordings, versions, click, background play, WAV export; Grid/Staff hide toggles; Follow scrolls the music: rows view centres the bar being played, long view moves bars right-to-left; Beat Builder: pinch zoom, staff playhead, rows view with Follow, off-beat click shift; Drum Pad: 8 pads, handedness, long-press reassign)');
 </script>
 </body>
 </html>
